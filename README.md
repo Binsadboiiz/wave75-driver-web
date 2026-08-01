@@ -1,75 +1,236 @@
-# React + TypeScript + Vite
+# PMO WAVE75 Driver
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern web-based configurator for the PMO WAVE75 mechanical keyboard, built with React and TypeScript.
 
-Currently, two official plugins are available:
+This project aims to provide a fast, intuitive, and cross-platform alternative to traditional desktop keyboard configuration software. It allows users to customize keymaps, lighting, macros, and other keyboard settings directly from the browser.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Current
 
-## Expanding the ESLint configuration
+- React + TypeScript architecture
+- Modular and scalable project structure
+- Modern UI
+- Cross-platform support
+- HID communication with QMK/VIA compatible firmware (in development)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Planned
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- Keyboard detection
+- Device information
+- Key remapping
+- Layer management
+- Macro editor
+- RGB lighting configuration
+- Custom lighting effects
+- Profile management
+- Import and export configuration
+- Firmware information
+- Automatic firmware update
+- Multi-device support
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+---
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Tech Stack
 
-```
+Frontend
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+- React
+- TypeScript
+- Vite
+- React Router
+- Tailwind CSS (optional)
+- Zustand / Redux Toolkit (planned)
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Communication
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- WebHID API
+- QMK Protocol
+- VIA Protocol
+
+Development Tools
+
+- Node.js
+- npm
+- ESLint
+- Prettier
+
+---
+
+## Project Structure
 
 ```
+src/
+│
+├── assets/             Static assets
+├── components/         Reusable UI components
+├── config/             Application configuration
+├── constants/          Global constants
+├── hooks/              Custom React hooks
+├── layouts/            Application layouts
+├── pages/              Page components
+├── routes/             Route definitions
+├── services/           HID communication and APIs
+├── stores/             Global state management
+├── types/              TypeScript type definitions
+├── utils/              Utility functions
+│
+├── App.tsx
+├── main.tsx
+└── vite-env.d.ts
+```
+
+The project follows a feature-oriented architecture while keeping shared resources separated for better maintainability and scalability.
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 20 or later
+- npm
+
+### Installation
+
+Clone the repository.
+
+```bash
+git clone https://github.com/<your-username>/wave75-driver-web.git
+```
+
+Navigate to the project.
+
+```bash
+cd wave75-driver-web
+```
+
+Install dependencies.
+
+```bash
+npm install
+```
+
+Start the development server.
+
+```bash
+npm run dev
+```
+
+The application will be available at:
+
+```
+http://localhost:5173
+```
+
+---
+
+## Build
+
+Create a production build.
+
+```bash
+npm run build
+```
+
+Preview the production build.
+
+```bash
+npm run preview
+```
+
+---
+
+## Project Roadmap
+
+Phase 1
+
+- Project initialization
+- UI framework
+- Routing
+- Global state management
+
+Phase 2
+
+- WebHID integration
+- Keyboard detection
+- Device information
+
+Phase 3
+
+- Keymap editor
+- Layer management
+- Shortcut configuration
+
+Phase 4
+
+- Macro editor
+- RGB lighting
+- Lighting effects
+
+Phase 5
+
+- Profile management
+- Import and export
+- Settings synchronization
+
+Phase 6
+
+- Firmware management
+- Performance optimization
+- Release version
+
+---
+
+## Browser Support
+
+Because this project uses the WebHID API, only Chromium-based browsers are supported.
+
+Supported browsers include:
+
+- Google Chrome
+- Microsoft Edge
+- Brave
+- Opera
+
+Firefox and Safari currently do not support WebHID.
+
+---
+
+## Development Guidelines
+
+Recommended commit message format:
+
+```
+feat: add keymap editor
+fix: resolve HID reconnect issue
+refactor: split keyboard service
+docs: update README
+style: improve settings layout
+```
+
+Branch naming convention:
+
+```
+main
+develop
+feature/<feature-name>
+bugfix/<bug-name>
+release/<version>
+```
+
+---
+
+## License
+
+This project is released under the MIT License.
+
+---
+
+## Acknowledgements
+
+This project is inspired by the QMK and VIA ecosystem.
+
+Special thanks to the open-source community for providing the tools and protocols that make browser-based keyboard configuration possible.
