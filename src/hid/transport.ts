@@ -1,61 +1,162 @@
 import { REPORT_ID, REQUEST_TIMEOUT } from "./constant";
-import { getDevice } from "./device";
 import { Packet } from "./packet";
+import type { ITransport } from "./types";
 
 /**
- * Sends a request packet to the HID device and waits for the incoming response report.
- *
- * @param {Packet} packet - The outgoing command packet.
- * @param {number} [timeout=REQUEST_TIMEOUT] - Maximum time in ms to wait for response before timing out.
- * @returns {Promise<Packet>} Resolves with the received response Packet.
+ * Details of an individual request queued for processing.
  */
-export async function request(packet: Packet, timeout: number = REQUEST_TIMEOUT): Promise<Packet> {
-    const device = getDevice();
+interface QueueItem {
+    /** The outgoing command packet */
+    packet: Packet;
+    /** Command timeout in milliseconds */
+    timeout: number;
+    /** Resolve callback for the Promise */
+    resolve: (value: Packet) => void;
+    /** Reject callback for the Promise */
+    reject: (reason: unknown) => void;
+}
 
-    return new Promise((resolve, reject) => {
-        let timer: number | null = null;
+/**
+ * Callback signature for monitoring byte packets transferred to/from the keyboard.
+ */
+export type PacketLogCallback = (direction: "sent" | "received", packet: Packet) => void;
 
-        /**
-         * Cleans up event listeners and pending timeouts.
-         */
-        const cleanup = () => {
-            device.removeEventListener("inputreport", onInputReport);
-            if (timer !== null) {
-                window.clearTimeout(timer);
-                timer = null;
-            }
-        };
+/**
+ * HIDTransport implements the ITransport interface, managing communication with a WebHID device.
+ * Since QMK/VIA protocols are transaction-based (blocking request-response pair), sending
+ * multiple reports concurrently can lead to interleaved or lost packets.
+ * This class uses a sequential queue to execute requests one at a time.
+ */
+export class HIDTransport implements ITransport {
+    /** The queue of pending transactions */
+    private readonly queue: QueueItem[] = [];
+    /** Flag showing if a transaction is currently in progress */
+    private processing = false;
+    /** Optional listener to log raw packet exchanges */
+    private onPacketExchange?: PacketLogCallback;
 
-        /**
-         * Event listener callback for incoming HID input reports.
-         */
-        const onInputReport = (event: HIDInputReportEvent) => {
-            // Convert incoming DataView to Packet preserving byte offset
-            const response = Packet.from(event.data);
+    private readonly device: HIDDevice;
 
-            const expectedCmd = packet.readUInt8(0);
-            const receivedCmd = response.readUInt8(0);
+    /**
+     * Creates an instance of HIDTransport.
+     * 
+     * @param {HIDDevice} device - The target opened WebHID device.
+     */
+    constructor(device: HIDDevice) {
+        this.device = device;
+    }
 
-            // Verify that response command byte matches sent command byte
-            if (receivedCmd === expectedCmd) {
-                cleanup();
-                resolve(response);
-            }
-        };
+    /**
+     * Registers a callback to be invoked whenever a packet is sent or received.
+     * 
+     * @param {PacketLogCallback} callback - The logger callback function.
+     */
+    setPacketExchangeListener(callback: PacketLogCallback): void {
+        this.onPacketExchange = callback;
+    }
 
-        // Attach listener for incoming reports
-        device.addEventListener("inputreport", onInputReport);
-
-        // Set timeout timer
-        timer = window.setTimeout(() => {
-            cleanup();
-            reject(new Error(`Request timeout (${timeout}ms) for VIA command 0x${packet.readUInt8(0).toString(16)}`));
-        }, timeout);
-
-        // Send the output report to the keyboard
-        device.sendReport(REPORT_ID, packet.data as BufferSource).catch((error) => {
-            cleanup();
-            reject(error);
+    /**
+     * Enqueues a packet request and triggers queue processing.
+     * 
+     * @param {Packet} packet - The command packet to transmit.
+     * @param {number} [timeout=REQUEST_TIMEOUT] - Time in milliseconds to wait for a response.
+     * @returns {Promise<Packet>} A promise resolving to the response Packet.
+     */
+    async request(packet: Packet, timeout: number = REQUEST_TIMEOUT): Promise<Packet> {
+        return new Promise<Packet>((resolve, reject) => {
+            this.queue.push({ packet, timeout, resolve, reject });
+            this.processQueue();
         });
-    });
+    }
+
+    /**
+     * Sequentially processes the queue of pending HID transactions.
+     */
+    private async processQueue(): Promise<void> {
+        if (this.processing || this.queue.length === 0) {
+            return;
+        }
+
+        this.processing = true;
+        const item = this.queue.shift();
+        if (!item) {
+            this.processing = false;
+            return;
+        }
+
+        const { packet, timeout, resolve, reject } = item;
+
+        try {
+            const response = await this.executeTransaction(packet, timeout);
+            resolve(response);
+        } catch (error) {
+            reject(error);
+        } finally {
+            this.processing = false;
+            // Dequeue next packet in the event loop microtask
+            this.processQueue();
+        }
+    }
+
+    /**
+     * Executes a single blocking request-response transaction over WebHID.
+     * 
+     * @param {Packet} packet - The command packet.
+     * @param {number} timeout - The timeout in milliseconds.
+     * @returns {Promise<Packet>} Resolves with response Packet, or rejects on timeout/error.
+     */
+    private executeTransaction(packet: Packet, timeout: number): Promise<Packet> {
+        return new Promise((resolve, reject) => {
+            let timer: number | null = null;
+
+            /**
+             * Performs cleanup by removing event listeners and clearing the timeout timer.
+             */
+            const cleanup = () => {
+                this.device.removeEventListener("inputreport", onInputReport);
+                if (timer !== null) {
+                    window.clearTimeout(timer);
+                    timer = null;
+                }
+            };
+
+            /**
+             * Event handler for WebHID input report updates.
+             */
+            const onInputReport = (event: HIDInputReportEvent) => {
+                const response = Packet.from(event.data);
+                const expectedCmd = packet.readUInt8(0);
+                const receivedCmd = response.readUInt8(0);
+
+                // QMK responds with the matching Command ID in byte 0
+                if (receivedCmd === expectedCmd) {
+                    cleanup();
+                    if (this.onPacketExchange) {
+                        this.onPacketExchange("received", response);
+                    }
+                    resolve(response);
+                }
+            };
+
+            // Start listening for input reports from the keyboard
+            this.device.addEventListener("inputreport", onInputReport);
+
+            // Set the timeout timer
+            timer = window.setTimeout(() => {
+                cleanup();
+                reject(new Error(`WebHID timeout (${timeout}ms) for command 0x${packet.readUInt8(0).toString(16)}`));
+            }, timeout);
+
+            // Log packet being sent
+            if (this.onPacketExchange) {
+                this.onPacketExchange("sent", packet);
+            }
+
+            // Write report ID 0 and send raw 32 bytes data to the keyboard
+            this.device.sendReport(REPORT_ID, packet.data as BufferSource).catch((error) => {
+                cleanup();
+                reject(error);
+            });
+        });
+    }
 }

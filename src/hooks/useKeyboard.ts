@@ -1,51 +1,52 @@
-import { useEffect, useState } from "react";
-import * as HID from "../hid";
+import { useEffect } from "react";
+import { useConnectionStore } from "../store/connectionStore";
 
 /**
  * Custom React hook for managing WebHID keyboard connection state.
+ * Connects directly to `useConnectionStore` and runs automatic initialization
+ * for USB insertion/removal event listeners and previously paired devices on mount.
  */
 export function useKeyboard() {
-    const [connected, setConnected] = useState<boolean>(false);
-    const [device, setDevice] = useState<HIDDevice | null>(null);
-
-    /**
-     * Initiates connection to the HID keyboard device.
-     */
-    async function connect(): Promise<void> {
-        try {
-            const connectedDevice = await HID.connect();
-            setConnected(true);
-            setDevice(connectedDevice);
-        } catch (error) {
-            alert(error instanceof Error ? error.message : "Failed to connect keyboard.");
-        }
-    }
-
-    /**
-     * Disconnects the active HID keyboard device.
-     */
-    async function disconnect(): Promise<void> {
-        await HID.disconnect();
-        setConnected(false);
-        setDevice(null);
-    }
-
-    // Sync initial state if device is already connected
-    useEffect(() => {
-        if (HID.isConnected()) {
-            setConnected(true);
-            try {
-                setDevice(HID.getDevice());
-            } catch {
-                setDevice(null);
-            }
-        }
-    }, []);
-
-    return {
-        connected,
+    const {
+        isConnected,
         device,
+        isConnecting,
+        error,
+        firmwareInfo,
+        protocolVersion,
+        packetLogs,
         connect,
         disconnect,
+        initialize,
+        clearPacketLogs,
+    } = useConnectionStore();
+
+    // Initialize connection states and HID event listeners once when mounted
+    useEffect(() => {
+        initialize();
+    }, [initialize]);
+
+    return {
+        /** True if the keyboard is successfully connected and session is open */
+        connected: isConnected,
+        /** Active HIDDevice instance */
+        device,
+        /** True if a connection prompt is pending or device metadata is loading */
+        isConnecting,
+        /** Latest connection error message */
+        error,
+        /** Firmware and manufacturer properties extracted from USB descriptor */
+        firmwareInfo,
+        /** Protocol version parsed from VIA handshake response */
+        protocolVersion,
+        /** History of raw packet exchanges */
+        packetLogs,
+        /** Triggers WebHID browser selection dialog to establish connection */
+        connect,
+        /** Closes session and resets connection state */
+        disconnect,
+        /** Clears logs of raw packet bytes */
+        clearPacketLogs,
     };
 }
+

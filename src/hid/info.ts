@@ -1,37 +1,35 @@
-import { getDevice, isConnected } from "./device";
-
 /**
  * Firmware information retrieved from the connected HID device.
  */
 export interface FirmwareInfo {
+    /** The 16-bit Vendor ID */
     vendorId: number;
+    /** The 16-bit Product ID */
     productId: number;
+    /** The product description string */
     productName: string;
+    /** The manufacturer name string */
     manufacturerName: string;
+    /** Unique serial number string */
     serialNumber: string;
+    /** HID Collections describing the device's usage interfaces */
     collections: HIDCollectionInfo[];
 }
 
 /**
- * Retrieves firmware metadata from the currently connected HID device.
- * @returns {FirmwareInfo | null} FirmwareInfo object if device is connected, or null otherwise.
+ * Retrieves firmware metadata from the provided HID device.
+ * 
+ * @param {HIDDevice} device - The active HID device instance.
+ * @returns {FirmwareInfo} FirmwareInfo object containing keyboard details.
  */
-export function getFirmwareInfo(): FirmwareInfo | null {
-    if (!isConnected()) {
-        return null;
-    }
-
-    try {
-        const device = getDevice();
-        return {
-            vendorId: device.vendorId,
-            productId: device.productId,
-            productName: device.productName,
-            manufacturerName: (device as { manufacturerName?: string }).manufacturerName ?? "Unknown",
-            serialNumber: (device as { serialNumber?: string }).serialNumber ?? "Unknown",
-            collections: device.collections as HIDCollectionInfo[],
-        };
-    } catch {
-        return null;
-    }
+export function getFirmwareInfo(device: HIDDevice): FirmwareInfo {
+    return {
+        vendorId: device.vendorId,
+        productId: device.productId,
+        productName: device.productName,
+        manufacturerName: (device as { manufacturerName?: string }).manufacturerName ?? "Unknown",
+        serialNumber: (device as { serialNumber?: string }).serialNumber ?? "Unknown",
+        collections: device.collections as HIDCollectionInfo[],
+    };
 }
+

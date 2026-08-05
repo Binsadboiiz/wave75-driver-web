@@ -1,30 +1,29 @@
 import { HID_USAGE, HID_USAGE_PAGE } from "./constant";
 
 /**
- * Active HID device instance connected to the application.
- */
-let device: HIDDevice | null = null;
-
-/**
  * Checks if the WebHID API is supported in the current browser environment.
+ * WebHID is supported in most modern Chromium-based browsers (Chrome, Edge, Opera).
+ * 
  * @returns {boolean} True if WebHID is supported, false otherwise.
  */
 export function isSupported(): boolean {
-    return "hid" in navigator;
+    return typeof navigator !== "undefined" && "hid" in navigator;
 }
 
 /**
- * Requests and connects to a matching HID keyboard device.
- * Filters and selects the specific VIA Raw HID interface (Usage Page 0xFF60).
- * @returns {Promise<HIDDevice>} Resolves with the connected HIDDevice.
- * @throws {Error} If WebHID is unsupported, or no device was selected, or connection fails.
+ * Prompts the user to select an HID device matching QMK/VIA filters.
+ * Iterates through the collections of the selected device to find the correct
+ * Raw HID interface (Usage Page 0xFF60, Usage 0x01).
+ * 
+ * @returns {Promise<HIDDevice>} Resolves with the selected HIDDevice.
+ * @throws {Error} If WebHID is unsupported, or no device was selected.
  */
-export async function connect(): Promise<HIDDevice> {
+export async function requestDevice(): Promise<HIDDevice> {
     if (!isSupported()) {
         throw new Error("WebHID is not supported in this browser.");
     }
 
-    // Prompt user to select a device matching VIA usage page & usage
+    // Request device with VIA filters
     const devices = await navigator.hid.requestDevice({
         filters: [
             {
@@ -38,58 +37,40 @@ export async function connect(): Promise<HIDDevice> {
     });
 
     if (devices.length === 0) {
-        throw new Error("No HID device selected.");
+        throw new Error("No HID device was selected.");
     }
 
-    // Select the interface handle specifically matching VIA Raw HID (0xFF60 / 0x61)
+    // Select the interface that matches VIA Raw HID. 
+    // If not found, fall back to the first collection with the VIA usage page, or the first device.
     const viaDevice = devices.find((d) =>
         d.collections.some((c) => c.usagePage === HID_USAGE_PAGE && c.usage === HID_USAGE)
     ) ?? devices.find((d) =>
         d.collections.some((c) => c.usagePage === HID_USAGE_PAGE)
     ) ?? devices[0];
 
-    device = viaDevice;
+    return viaDevice;
+}
 
-    // Open the device session if not already opened
+/**
+ * Opens an active session with the selected HID device.
+ * 
+ * @param {HIDDevice} device - The device to open.
+ * @returns {Promise<void>} Resolves when the device session is open.
+ */
+export async function openDevice(device: HIDDevice): Promise<void> {
     if (!device.opened) {
         await device.open();
     }
-
-    return device;
 }
 
 /**
- * Disconnects the active HID device session.
+ * Closes the active session with the specified HID device.
+ * 
+ * @param {HIDDevice} device - The device to close.
+ * @returns {Promise<void>} Resolves when the device is closed.
  */
-export async function disconnect(): Promise<void> {
-    if (!device) {
-        return;
-    }
-
+export async function closeDevice(device: HIDDevice): Promise<void> {
     if (device.opened) {
         await device.close();
     }
-
-    device = null;
-}
-
-/**
- * Checks if a valid HID device is currently connected and opened.
- * @returns {boolean} True if device is connected and open.
- */
-export function isConnected(): boolean {
-    return device !== null && device.opened;
-}
-
-/**
- * Retrieves the active HID device instance.
- * @returns {HIDDevice} The connected HIDDevice.
- * @throws {Error} If no device is currently connected.
- */
-export function getDevice(): HIDDevice {
-    if (!device) {
-        throw new Error("Keyboard is not connected.");
-    }
-
-    return device;
 }
