@@ -21,72 +21,79 @@ interface FnShortcutDef {
     shortcut: string;
     keyId: string;
     defaultName: string;
-    category: "Hệ thống" | "Đa phương tiện" | "Hiệu ứng LED" | "Chế độ phím";
+    category: "System" | "Media" | "LED Effects" | "Keyboard Mode";
 }
 
 // Manufacturer default shortcuts mapped to physical keys in WAVE75_LAYOUT on Layer 1
 const FN_SHORTCUTS_LIST: FnShortcutDef[] = [
-    { shortcut: "FN + F1", keyId: "f1", defaultName: "Giảm độ sáng màn hình", category: "Hệ thống" },
-    { shortcut: "FN + F2", keyId: "f2", defaultName: "Tăng độ sáng màn hình", category: "Hệ thống" },
-    { shortcut: "FN + F3", keyId: "f3", defaultName: "Mở Tìm kiếm (Windows) / Control Center (Mac)", category: "Hệ thống" },
-    { shortcut: "FN + F4", keyId: "f4", defaultName: "Mở Thư điện tử Mail (Windows) / Launchpad (Mac)", category: "Hệ thống" },
-    { shortcut: "FN + F5", keyId: "f5", defaultName: "Mở My Computer (Windows) / Giảm sáng phím (Mac)", category: "Hệ thống" },
-    { shortcut: "FN + F6", keyId: "f6", defaultName: "Mở Trình phát nhạc (Windows) / Tăng sáng phím (Mac)", category: "Hệ thống" },
-    { shortcut: "FN + Backspace", keyId: "backspace", defaultName: "Kiểm tra dung lượng Pin", category: "Hệ thống" },
-    { shortcut: "FN + End", keyId: "end", defaultName: "Khôi phục cài đặt gốc (Reset EEPROM)", category: "Hệ thống" },
+    { shortcut: "FN + F1", keyId: "f1", defaultName: "Decrease Screen Brightness", category: "System" },
+    { shortcut: "FN + F2", keyId: "f2", defaultName: "Increase Screen Brightness", category: "System" },
+    { shortcut: "FN + F3", keyId: "f3", defaultName: "Open Search (Windows) / Control Center (Mac)", category: "System" },
+    { shortcut: "FN + F4", keyId: "f4", defaultName: "Open Mail (Windows) / Launchpad (Mac)", category: "System" },
+    { shortcut: "FN + F5", keyId: "f5", defaultName: "Open My Computer (Windows) / Decrease Backlight (Mac)", category: "System" },
+    { shortcut: "FN + F6", keyId: "f6", defaultName: "Open Music Player (Windows) / Increase Backlight (Mac)", category: "System" },
+    { shortcut: "FN + Backspace", keyId: "backspace", defaultName: "Check Battery Level", category: "System" },
+    { shortcut: "FN + End", keyId: "end", defaultName: "Factory Reset (Reset EEPROM)", category: "System" },
 
-    { shortcut: "FN + F7", keyId: "f7", defaultName: "Quay lại bài trước (Previous Track)", category: "Đa phương tiện" },
-    { shortcut: "FN + F8", keyId: "f8", defaultName: "Phát / Tạm dừng (Play / Pause)", category: "Đa phương tiện" },
-    { shortcut: "FN + F9", keyId: "f9", defaultName: "Chuyển sang bài tiếp (Next Track)", category: "Đa phương tiện" },
-    { shortcut: "FN + F10", keyId: "f10", defaultName: "Tắt / Bật tiếng (Mute)", category: "Đa phương tiện" },
-    { shortcut: "FN + F11", keyId: "f11", defaultName: "Giảm âm lượng (Volume Down)", category: "Đa phương tiện" },
-    { shortcut: "FN + F12", keyId: "f12", defaultName: "Tăng âm lượng (Volume Up)", category: "Đa phương tiện" },
+    { shortcut: "FN + F7", keyId: "f7", defaultName: "Previous Track", category: "Media" },
+    { shortcut: "FN + F8", keyId: "f8", defaultName: "Play / Pause", category: "Media" },
+    { shortcut: "FN + F9", keyId: "f9", defaultName: "Next Track", category: "Media" },
+    { shortcut: "FN + F10", keyId: "f10", defaultName: "Mute / Unmute", category: "Media" },
+    { shortcut: "FN + F11", keyId: "f11", defaultName: "Volume Down", category: "Media" },
+    { shortcut: "FN + F12", keyId: "f12", defaultName: "Volume Up", category: "Media" },
 
-    { shortcut: "FN + ↑", keyId: "up", defaultName: "Tăng độ sáng LED nền", category: "Hiệu ứng LED" },
-    { shortcut: "FN + ↓", keyId: "down", defaultName: "Giảm độ sáng LED nền", category: "Hiệu ứng LED" },
-    { shortcut: "FN + ←", keyId: "left", defaultName: "Giảm tốc độ nhấp nháy LED nền", category: "Hiệu ứng LED" },
-    { shortcut: "FN + →", keyId: "right", defaultName: "Tăng tốc độ nhấp nháy LED nền", category: "Hiệu ứng LED" },
-    { shortcut: "FN + Enter", keyId: "enter", defaultName: "Chuyển đổi màu sắc LED nền", category: "Hiệu ứng LED" },
-    { shortcut: "FN + Delete", keyId: "del", defaultName: "Bật / Tắt toàn bộ đèn LED bàn phím", category: "Hiệu ứng LED" },
-    { shortcut: "FN + PgUp", keyId: "pgup", defaultName: "Tăng độ bão hòa (Saturation) LED nền", category: "Hiệu ứng LED" },
-    { shortcut: "FN + PgDn", keyId: "pgdn", defaultName: "Giảm độ bão hòa (Saturation) LED nền", category: "Hiệu ứng LED" },
-    { shortcut: "FN + Space", keyId: "space", defaultName: "Chuyển hiệu ứng LED vùng Logo", category: "Hiệu ứng LED" },
-    { shortcut: "FN + Right Shift", keyId: "rshift", defaultName: "Chuyển màu sắc LED vùng Logo", category: "Hiệu ứng LED" },
-    { shortcut: "FN + [", keyId: "lbracket", defaultName: "Giảm tốc độ nhấp nháy LED Logo", category: "Hiệu ứng LED" },
-    { shortcut: "FN + ]", keyId: "rbracket", defaultName: "Tăng tốc độ nhấp nháy LED Logo", category: "Hiệu ứng LED" },
-    { shortcut: "FN + -", keyId: "minus", defaultName: "Giảm độ sáng LED Logo", category: "Hiệu ứng LED" },
-    { shortcut: "FN + =", keyId: "equal", defaultName: "Tăng độ sáng LED Logo", category: "Hiệu ứng LED" },
+    { shortcut: "FN + ↑", keyId: "up", defaultName: "Increase Backlight Brightness", category: "LED Effects" },
+    { shortcut: "FN + ↓", keyId: "down", defaultName: "Decrease Backlight Brightness", category: "LED Effects" },
+    { shortcut: "FN + ←", keyId: "left", defaultName: "Decrease Backlight Speed", category: "LED Effects" },
+    { shortcut: "FN + →", keyId: "right", defaultName: "Increase Backlight Speed", category: "LED Effects" },
+    { shortcut: "FN + Enter", keyId: "enter", defaultName: "Toggle Backlight Color", category: "LED Effects" },
+    { shortcut: "FN + Delete", keyId: "del", defaultName: "Toggle All LEDs", category: "LED Effects" },
+    { shortcut: "FN + PgUp", keyId: "pgup", defaultName: "Increase Backlight Saturation", category: "LED Effects" },
+    { shortcut: "FN + PgDn", keyId: "pgdn", defaultName: "Decrease Backlight Saturation", category: "LED Effects" },
+    { shortcut: "FN + Space", keyId: "space", defaultName: "Toggle Logo LED Effect", category: "LED Effects" },
+    { shortcut: "FN + Right Shift", keyId: "rshift", defaultName: "Toggle Logo LED Color", category: "LED Effects" },
+    { shortcut: "FN + [", keyId: "lbracket", defaultName: "Decrease Logo LED Speed", category: "LED Effects" },
+    { shortcut: "FN + ]", keyId: "rbracket", defaultName: "Increase Logo LED Speed", category: "LED Effects" },
+    { shortcut: "FN + -", keyId: "minus", defaultName: "Decrease Logo LED Brightness", category: "LED Effects" },
+    { shortcut: "FN + =", keyId: "equal", defaultName: "Increase Logo LED Brightness", category: "LED Effects" },
 
-    { shortcut: "FN + A", keyId: "a", defaultName: "Chuyển sang chế độ Windows", category: "Chế độ phím" },
-    { shortcut: "FN + S", keyId: "s", defaultName: "Chuyển sang chế độ macOS", category: "Chế độ phím" }
+    { shortcut: "FN + A", keyId: "a", defaultName: "Switch to Windows Mode", category: "Keyboard Mode" },
+    { shortcut: "FN + S", keyId: "s", defaultName: "Switch to macOS Mode", category: "Keyboard Mode" }
 ];
 
 // Presets list for easy select mapping
 const PRESET_FUNCTIONS = [
-    { code: 0x0001, label: "▽ Trong suốt (Không phím tắt)" },
-    { code: 0x0000, label: "🚫 Vô hiệu hoá phím tắt này" },
+    { code: 0x0001, label: "▽ Transparent (No Shortcut)" },
+    { code: 0x0000, label: "🚫 Disable this Shortcut" },
     // Media
-    { code: 0x007F, label: "🔊 Tắt tiếng (Mute)" },
-    { code: 0x0080, label: "🔊 Tăng âm lượng" },
-    { code: 0x0081, label: "🔊 Giảm âm lượng" },
-    { code: 0x00CD, label: "⏯️ Phát / Tạm dừng nhạc" },
-    { code: 0x00B5, label: "⏭️ Bài tiếp theo" },
-    { code: 0x00B6, label: "⏮️ Bài trước đó" },
+    { code: 0x007F, label: "🔊 Mute" },
+    { code: 0x0080, label: "🔊 Volume Up" },
+    { code: 0x0081, label: "🔊 Volume Down" },
+    { code: 0x00CD, label: "⏯️ Play / Pause Music" },
+    { code: 0x00B5, label: "⏭️ Next Track" },
+    { code: 0x00B6, label: "⏮️ Previous Track" },
     // System
-    { code: 0x0046, label: "📸 Chụp ảnh màn hình (PrtSc)" },
-    { code: 0x00D9, label: "☀️ Tăng độ sáng màn hình" },
-    { code: 0x00DA, label: "☀️ Giảm độ sáng màn hình" },
-    { code: 0x000B, label: "⚙️ Jump to DFU (Cài firmware)" },
-    // QMK Keycodes mapped to basic shortcuts
-    { code: 0x002A, label: "⌫ Phím Backspace" },
-    { code: 0x0028, label: "⏎ Phím Enter" },
-    { code: 0x002C, label: "␣ Phím Spacebar" }
+    { code: 0x0046, label: "📸 Screenshot (PrtSc)" },
+    { code: 0x00D9, label: "☀️ Increase Screen Brightness" },
+    { code: 0x00DA, label: "☀️ Decrease Screen Brightness" },
+    { code: 0x000B, label: "⚙️ Jump to DFU (Flash Firmware)" },
+    // Common keys
+    { code: 0x0039, label: "🔠 Caps Lock Key" },
+    { code: 0x002A, label: "⌫ Backspace Key" },
+    { code: 0x004C, label: "🗑️ Delete Key" },
+    { code: 0x0028, label: "⏎ Enter Key" },
+    { code: 0x002C, label: "␣ Spacebar Key" },
+    { code: 0x0029, label: "⎋ Escape Key" },
+    { code: 0x0049, label: "📥 Insert Key" },
+    { code: 0x004A, label: "🏠 Home Key" },
+    { code: 0x004D, label: "🔚 End Key" },
 ];
 
 export function KeymapPage() {
     const { connected } = useKeyboard();
     const {
         activeLayer,
+        layers,
         keymap,
         loadProgress,
         isLoadingKeymap,
@@ -106,7 +113,7 @@ export function KeymapPage() {
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     
     // Category filter for the shortcuts list view
-    const [selectedShortcutCat, setSelectedShortcutCat] = useState<string>("Tất cả");
+    const [selectedShortcutCat, setSelectedShortcutCat] = useState<string>("All");
 
     // Auto load keymap on mount, connection status, or active layer changes (lazy loading)
     useEffect(() => {
@@ -142,6 +149,8 @@ export function KeymapPage() {
             setTimeout(() => setSuccessMessage(null), 2500);
         } catch (err) {
             console.error(err);
+            setSuccessMessage(`Key mapping error: ${err instanceof Error ? err.message : String(err)}`);
+            setTimeout(() => setSuccessMessage(null), 5000);
         }
     };
 
@@ -151,13 +160,17 @@ export function KeymapPage() {
         if (!key) return;
 
         try {
-            // Write to both Layer 1 (Mac FN) and Layer 3 (Windows FN) to cover both physical keyboard modes
+            // Write to Layer 1, and also to Layer 3 if supported by the keyboard firmware config
             await updateKeycode(1, key.row, key.col, newCode, connected);
-            await updateKeycode(3, key.row, key.col, newCode, connected);
-            setSuccessMessage(`Đã cập nhật phím tắt FN cho ${key.label}`);
+            if (layers > 3) {
+                await updateKeycode(3, key.row, key.col, newCode, connected);
+            }
+            setSuccessMessage(`Updated FN shortcut for ${key.label}`);
             setTimeout(() => setSuccessMessage(null), 2500);
         } catch (err) {
             console.error(err);
+            setSuccessMessage(`Error writing shortcut: ${err instanceof Error ? err.message : String(err)}`);
+            setTimeout(() => setSuccessMessage(null), 5000);
         }
     };
 
@@ -236,7 +249,7 @@ export function KeymapPage() {
 
     // Filter shortcuts for shortcuts list view
     const filteredShortcuts = FN_SHORTCUTS_LIST.filter((s) => {
-        if (selectedShortcutCat === "Tất cả") return true;
+        if (selectedShortcutCat === "All") return true;
         return s.category === selectedShortcutCat;
     });
 
@@ -256,7 +269,7 @@ export function KeymapPage() {
                             }`}
                         >
                             <Keyboard className="w-3.5 h-3.5" />
-                            <span>Bàn phím ảo</span>
+                            <span>Virtual Keyboard</span>
                         </button>
                         <button 
                             onClick={() => setViewMode("shortcuts")}
@@ -267,7 +280,7 @@ export function KeymapPage() {
                             }`}
                         >
                             <FileText className="w-3.5 h-3.5" />
-                            <span>Quản lý Phím tắt FN</span>
+                            <span>Manage FN Shortcuts</span>
                         </button>
                     </div>
 
@@ -290,9 +303,9 @@ export function KeymapPage() {
                                         }`}
                                     >
                                         {layer === 0 ? "L0 (Mac Base)" :
-                                         layer === 1 ? "L1 (Lớp FN)" :
+                                         layer === 1 ? "L1 (FN Layer)" :
                                          layer === 2 ? "L2 (Win Base)" :
-                                         "L3 (Dự phòng)"}
+                                         "L3 (Fallback/FN)"}
                                     </button>
                                 ))}
                             </div>
@@ -316,7 +329,7 @@ export function KeymapPage() {
                         className="px-3 py-1.5 bg-gray-900 border border-gray-800 hover:border-gray-700 text-gray-300 rounded-xl text-xs font-semibold flex items-center space-x-1.5 cursor-pointer disabled:opacity-50 transition-colors"
                     >
                         <RefreshCw className="w-3.5 h-3.5" />
-                        <span>Đọc phím</span>
+                        <span>Read Layout</span>
                     </button>
                     
                     <button
@@ -325,7 +338,7 @@ export function KeymapPage() {
                         className="px-3 py-1.5 bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 hover:border-red-500/30 text-red-400 rounded-xl text-xs font-semibold flex items-center space-x-1.5 cursor-pointer disabled:opacity-50 transition-colors"
                     >
                         <RotateCcw className="w-3.5 h-3.5" />
-                        <span>Đặt lại gốc</span>
+                        <span>Restore Defaults</span>
                     </button>
                 </div>
             </div>
@@ -473,26 +486,26 @@ export function KeymapPage() {
                             {/* QMK Layers & FN Combination Guide */}
                             <div className="glass-panel rounded-2xl p-5 border border-indigo-500/10 bg-indigo-950/5">
                                 <h3 className="font-bold text-white text-xs uppercase tracking-wider mb-2.5 flex items-center gap-1.5 text-indigo-400">
-                                    <Info className="w-3.5 h-3.5" /> Hướng dẫn tạo tổ hợp phím FN
+                                    <Info className="w-3.5 h-3.5" /> FN Key Combination Guide
                                 </h3>
                                 <p className="text-[11px] text-gray-400 leading-relaxed mb-3">
-                                    Bàn phím cơ sử dụng <strong>Lớp phím (Layers)</strong> để thực hiện các tổ hợp phím tắt thay vì macro tĩnh.
+                                    Mechanical keyboards use <strong>Layers</strong> for shortcuts instead of static macros.
                                 </p>
                                 <div className="space-y-2 text-[10px] text-gray-300">
                                     <div className="bg-black/30 p-2 rounded-lg border border-gray-900/50">
-                                        <span className="font-bold text-indigo-400 block mb-0.5">1. Xác định chế độ phím cơ vật lý</span>
-                                        Ấn <strong>FN + A</strong> để chuyển bàn phím sang chế độ Windows (chạy lớp 2 thường, giữ FN sẽ kích hoạt lớp 3). Ấn <strong>FN + S</strong> để sang chế độ macOS (chạy lớp 0, giữ FN kích hoạt lớp 1).
+                                        <span className="font-bold text-indigo-400 block mb-0.5">1. Identify Physical Keyboard Mode</span>
+                                        Press <strong>FN + A</strong> for Windows mode (runs layer 2, holding FN activates layer 3). Press <strong>FN + S</strong> for macOS mode (runs layer 0, holding FN activates layer 1).
                                     </div>
                                     <div className="bg-black/30 p-2 rounded-lg border border-gray-900/50">
-                                        <span className="font-bold text-indigo-400 block mb-0.5">2. Cách gán nhanh (Khuyên dùng)</span>
-                                        Chuyển sang tab <strong>Quản lý Phím tắt FN</strong> ở đầu trang. Tìm tổ hợp muốn đổi (ví dụ FN + F1) rồi chọn tính năng mới (ví dụ Caps Lock). Hệ thống sẽ nạp trực tiếp vào phím.
+                                        <span className="font-bold text-indigo-400 block mb-0.5">2. Quick Assign (Recommended)</span>
+                                        Switch to the <strong>Manage FN Shortcuts</strong> tab. Find the combination to change and select the new feature. It will be mapped directly.
                                     </div>
                                     <div className="bg-black/30 p-2 rounded-lg border border-gray-900/50">
-                                        <span className="font-bold text-indigo-400 block mb-0.5">3. Cách gán thủ công bằng Phím ảo</span>
-                                        Bật tab <strong>Bàn phím ảo</strong>. Nếu dùng Windows, hãy bấm nút chọn lớp <strong>L3 (Dự phòng/FN)</strong> ở trên đầu. Chọn phím <strong>U</strong> trên bàn phím ảo, sau đó bấm nút <strong>PrtSc</strong> trong bảng mã phím phía dưới để hoàn tất.
+                                        <span className="font-bold text-indigo-400 block mb-0.5">3. Manual Assign via Virtual Keyboard</span>
+                                        Open the <strong>Virtual Keyboard</strong> tab. If using Windows, select <strong>L3 (Fallback/FN)</strong>. Select the key on the virtual keyboard, then choose the keycode below.
                                     </div>
                                     <div className="bg-indigo-950/60 p-2.5 rounded-lg border border-indigo-900/40 text-indigo-200 leading-relaxed text-[9.5px]">
-                                        <strong>💡 Lưu ý:</strong> Đối với một số tính năng chụp màn hình (PrtSc) trên Windows 11, bạn cần vào Windows Settings &rarr; Accessibility &rarr; Keyboard &rarr; Bật mục "Use the Print screen button to open screen snipping" thì phím mới hiển thị thanh cắt ảnh.
+                                        <strong>💡 Note:</strong> For Print Screen on Windows 11, you may need to enable "Use the Print screen button to open screen snipping" in Settings.
                                     </div>
                                 </div>
                             </div>
@@ -584,17 +597,17 @@ export function KeymapPage() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-800 pb-4">
                         <div>
                             <h3 className="font-bold text-white text-base flex items-center gap-2">
-                                <Settings className="w-5 h-5 text-indigo-400" /> Trình quản lý Phím tắt FN (Nhà sản xuất)
+                                <Settings className="w-5 h-5 text-indigo-400" /> FN Shortcuts Manager (Manufacturer)
                             </h3>
                             <p className="text-xs text-gray-400 mt-1 leading-relaxed max-w-3xl">
-                                Đây là bảng cấu hình cho các phím tắt khi giữ phím <strong>FN + [Phím tương ứng]</strong> trên bàn phím PMO Wave75. 
-                                Các tuỳ chỉnh này được ghi đè trực tiếp lên <strong>Layer 1 (Lớp 1)</strong> của bàn phím.
+                                Configuration for shortcuts when holding <strong>FN + [Key]</strong> on PMO Wave75. 
+                                These customizations override <strong>Layer 1</strong> of the keyboard directly.
                             </p>
                         </div>
 
                         {/* Category filter */}
                         <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none flex-shrink-0">
-                            {["Tất cả", "Hệ thống", "Đa phương tiện", "Hiệu ứng LED", "Chế độ phím"].map((cat) => (
+                            {["All", "System", "Media", "LED Effects", "Keyboard Mode"].map((cat) => (
                                 <button
                                     key={cat}
                                     onClick={() => setSelectedShortcutCat(cat)}
@@ -615,13 +628,13 @@ export function KeymapPage() {
                         <table className="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr className="bg-[#0b101b] border-b border-gray-850 text-gray-400 font-semibold uppercase tracking-wider text-[10px]">
-                                    <th className="py-3 px-4">Tổ hợp phím</th>
-                                    <th className="py-3 px-4">Tính năng mặc định (NSX)</th>
-                                    <th className="py-3 px-4">Phân loại</th>
+                                    <th className="py-3 px-4">Shortcut</th>
+                                    <th className="py-3 px-4">Default Feature (Mfr)</th>
+                                    <th className="py-3 px-4">Category</th>
                                     <th className="py-3 px-4 text-indigo-400">
-                                        Ánh xạ hiện tại (Layer 1/3)
+                                        Current Mapping (L1/3)
                                     </th>
-                                    <th className="py-3 px-4 text-center">Gán tính năng mới</th>
+                                    <th className="py-3 px-4 text-center">Assign New Feature</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-900/60 bg-[#0d1222]/20">
@@ -647,9 +660,9 @@ export function KeymapPage() {
                                             <td className="py-3.5 px-4 text-gray-300">{shortcut.defaultName}</td>
                                             <td className="py-3.5 px-4">
                                                 <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                                    shortcut.category === "Hệ thống" ? "bg-blue-500/10 text-blue-400" :
-                                                    shortcut.category === "Đa phương tiện" ? "bg-emerald-500/10 text-emerald-400" :
-                                                    shortcut.category === "Hiệu ứng LED" ? "bg-purple-500/10 text-purple-400" :
+                                                    shortcut.category === "System" ? "bg-blue-500/10 text-blue-400" :
+                                                    shortcut.category === "Media" ? "bg-emerald-500/10 text-emerald-400" :
+                                                    shortcut.category === "LED Effects" ? "bg-purple-500/10 text-purple-400" :
                                                     "bg-amber-500/10 text-amber-400"
                                                 }`}>
                                                     {shortcut.category}
@@ -683,14 +696,14 @@ export function KeymapPage() {
                                                             {preset.label}
                                                         </option>
                                                     ))}
-                                                    <optgroup label="Danh sách mã phím cơ bản (F-Keys)">
+                                                    <optgroup label="Basic Keycodes (F-Keys)">
                                                         {[0x003A, 0x003B, 0x003C, 0x003D, 0x003E, 0x003F, 0x0040, 0x0041, 0x0042, 0x0043, 0x0044, 0x0045].map((code, index) => (
                                                             <option key={code} value={code}>
                                                                 Phím F{index + 1}
                                                             </option>
                                                         ))}
                                                     </optgroup>
-                                                    <optgroup label="Các phím chữ cơ bản">
+                                                    <optgroup label="Basic Alphanumeric Keys">
                                                         {Array.from({ length: 26 }, (_, i) => 0x0004 + i).map((code) => {
                                                             const k = lookupKeycode(code);
                                                             return (

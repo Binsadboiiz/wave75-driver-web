@@ -9,6 +9,7 @@ import {
     HIDTransport
 } from "../hid";
 import { ViaProtocolClient, type ProtocolVersion } from "../protocol/via";
+import { useKeyboardStore } from "./keyboardStore";
 
 /**
  * Log entry representing a raw 32-byte packet transfer over WebHID.
@@ -44,6 +45,8 @@ interface ConnectionState {
     protocolVersion: ProtocolVersion | null;
     /** History of raw packet exchanges */
     packetLogs: PacketLog[];
+    /** Suppresses log updates to prevent React render queue overflow during bulk transfers */
+    isLoggingPaused: boolean;
     
     /** Prompts user to pair, opens device, and initializes VIA client */
     connect: () => Promise<void>;
@@ -53,6 +56,8 @@ interface ConnectionState {
     clearPacketLogs: () => void;
     /** Scans previously paired devices and sets up USB unplug event listeners */
     initialize: () => void;
+    /** Pauses or resumes packet exchange logging */
+    setLoggingPaused: (paused: boolean) => void;
 }
 
 // Module-level singletons for client/transport instances (not stored directly in state
@@ -82,6 +87,7 @@ export const useConnectionStore = create<ConnectionState>((set, get) => ({
     firmwareInfo: null,
     protocolVersion: null,
     packetLogs: [],
+    isLoggingPaused: false,
 
     connect: async () => {
         if (!get().supported) {
@@ -94,9 +100,11 @@ export const useConnectionStore = create<ConnectionState>((set, get) => ({
             const device = await requestDevice();
             await openDevice(device);
 
-            // Instantiate transport and attach packet logger
+            // Instantiate transport and attach packet logger (bypassing if logging is paused)
             const transport = new HIDTransport(device);
             transport.setPacketExchangeListener((direction, packet) => {
+                if (get().isLoggingPaused) return;
+
                 const logEntry: PacketLog = {
                     id: Math.random().toString(36).substring(2, 9),
                     direction,
@@ -111,10 +119,28 @@ export const useConnectionStore = create<ConnectionState>((set, get) => ({
 
             // Instantiate VIA protocol parser
             const client = new ViaProtocolClient(transport);
+
+            // Set keyboard matrix dimensions for buffer-based EEPROM offset calculation
+            // Wave75/RD75 uses a 6-row × 16-column matrix
+            client.setMatrixDimensions(6, 16);
+
             const protocolVersion = await client.getProtocolVersion();
             const firmwareInfo = getFirmwareInfo(device);
 
+            // Query dynamic layer count supported by the keyboard firmware
+            let layerCount = 4;
+            try {
+                const fetchedCount = await client.getLayerCount();
+                layerCount = fetchedCount > 0 ? fetchedCount : 4;
+                console.log(`Keyboard supports ${layerCount} dynamic layers.`);
+            } catch (layerErr) {
+                console.warn("Failed to read layer count, falling back to 4:", layerErr);
+            }
+
             activeClient = client;
+
+            // Update keyboard store layers
+            useKeyboardStore.setState({ layers: layerCount });
 
             set({
                 device,
@@ -193,6 +219,8 @@ export const useConnectionStore = create<ConnectionState>((set, get) => ({
                     await openDevice(viaDevice);
                     const transport = new HIDTransport(viaDevice);
                     transport.setPacketExchangeListener((direction, packet) => {
+                        if (get().isLoggingPaused) return;
+
                         const logEntry: PacketLog = {
                             id: Math.random().toString(36).substring(2, 9),
                             direction,
@@ -208,7 +236,18 @@ export const useConnectionStore = create<ConnectionState>((set, get) => ({
                     const protocolVersion = await client.getProtocolVersion();
                     const firmwareInfo = getFirmwareInfo(viaDevice);
 
+                    // Query dynamic layer count supported by the keyboard firmware
+                    let layerCount = 4;
+                    try {
+                        const fetchedCount = await client.getLayerCount();
+                        layerCount = fetchedCount > 0 ? fetchedCount : 4;
+                        console.log(`Keyboard supports ${layerCount} dynamic layers.`);
+                    } catch (layerErr) {
+                        console.warn("Failed to read layer count, falling back to 4:", layerErr);
+                    }
+
                     activeClient = client;
+                    useKeyboardStore.setState({ layers: layerCount });
 
                     set({
                         device: viaDevice,
@@ -223,5 +262,7 @@ export const useConnectionStore = create<ConnectionState>((set, get) => ({
                 }
             }
         });
-    }
+    },
+
+    setLoggingPaused: (paused) => set({ isLoggingPaused: paused })
 }));

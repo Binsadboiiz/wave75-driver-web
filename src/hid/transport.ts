@@ -38,12 +38,33 @@ export class HIDTransport implements ITransport {
     private readonly device: HIDDevice;
 
     /**
+     * The reportId of the VIA/raw HID collection on this device.
+     * We auto-detect this from the device's HID collections.
+     */
+    private readonly viaReportId: number;
+
+    /**
      * Creates an instance of HIDTransport.
+     * Auto-detects the VIA raw HID report ID from the device's collections.
      * 
      * @param {HIDDevice} device - The target opened WebHID device.
      */
     constructor(device: HIDDevice) {
         this.device = device;
+
+        // Auto-detect the correct report ID for the VIA raw HID collection (usagePage 0xFF60)
+        let detectedReportId = REPORT_ID;
+        for (const collection of device.collections) {
+            if (collection.usagePage === 0xFF60) {
+                // Find the output report within this collection
+                if (collection.outputReports && collection.outputReports.length > 0) {
+                    detectedReportId = collection.outputReports[0].reportId ?? REPORT_ID;
+                }
+                break;
+            }
+        }
+        this.viaReportId = detectedReportId;
+        console.log(`[HIDTransport] Using report ID: 0x${this.viaReportId.toString(16).padStart(2, '0')}`);
     }
 
     /**
@@ -100,6 +121,8 @@ export class HIDTransport implements ITransport {
 
     /**
      * Executes a single blocking request-response transaction over WebHID.
+     * Filters incoming input reports by reportId to only match VIA/raw HID responses,
+     * preventing interference from regular keyboard HID reports (key press/release).
      * 
      * @param {Packet} packet - The command packet.
      * @param {number} timeout - The timeout in milliseconds.
@@ -122,8 +145,15 @@ export class HIDTransport implements ITransport {
 
             /**
              * Event handler for WebHID input report updates.
+             * CRITICAL: Filters by reportId so that regular keyboard HID reports
+             * (key press/release on usage page 0x01) don't interfere with VIA responses.
              */
             const onInputReport = (event: HIDInputReportEvent) => {
+                // FILTER: Only process reports matching the VIA raw HID report ID
+                if (event.reportId !== this.viaReportId) {
+                    return; // Ignore keyboard HID reports, NKRO, consumer control, etc.
+                }
+
                 const response = Packet.from(event.data);
                 const expectedCmd = packet.readUInt8(0);
                 const receivedCmd = response.readUInt8(0);
@@ -152,8 +182,8 @@ export class HIDTransport implements ITransport {
                 this.onPacketExchange("sent", packet);
             }
 
-            // Write report ID 0 and send raw 32 bytes data to the keyboard
-            this.device.sendReport(REPORT_ID, packet.data as BufferSource).catch((error) => {
+            // Write report using the auto-detected VIA report ID
+            this.device.sendReport(this.viaReportId, packet.data as BufferSource).catch((error) => {
                 cleanup();
                 reject(error);
             });

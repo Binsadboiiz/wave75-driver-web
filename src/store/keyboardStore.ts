@@ -62,6 +62,7 @@ function logMockPacket(direction: "sent" | "received", command: number, bytes: n
         bytes: createMockPacket(command, bytes)
     };
     useConnectionStore.setState((state) => ({
+        // Keep only last 50 entries to prevent memory bloat
         packetLogs: [logEntry, ...state.packetLogs].slice(0, 50)
     }));
 }
@@ -94,6 +95,7 @@ export const useKeyboardStore = create<KeyboardState>((set, get) => ({
         }
 
         set({ isLoadingKeymap: true, loadProgress: 0 });
+        useConnectionStore.getState().setLoggingPaused(true);
         
         try {
             if (connected) {
@@ -103,13 +105,20 @@ export const useKeyboardStore = create<KeyboardState>((set, get) => ({
                 const batchSize = 10;
                 let processedCount = 0;
 
-                // Load keys for the active layer
+                // Load keys for the active layer with individual try-catch blocks to prevent timeout crashes
                 for (const key of WAVE75_LAYOUT) {
-                    const code = await client.getKeycode(activeLayer, key.row, key.col);
-                    newKeymap[`${activeLayer}_${key.row}_${key.col}`] = code;
+                    try {
+                        const code = await client.getKeycode(activeLayer, key.row, key.col);
+                        newKeymap[`${activeLayer}_${key.row}_${key.col}`] = code;
+                    } catch (keyError) {
+                        console.warn(`Failed to read key at row ${key.row}, col ${key.col}:`, keyError);
+                        // Fallback to layout default
+                        newKeymap[`${activeLayer}_${key.row}_${key.col}`] = key.defaultKeycodes[activeLayer] ?? 0x0001;
+                    }
+                    
                     processedCount++;
 
-                    // Update UI progressively in batches of 10 keys to avoid excessive re-rendering
+                    // Update UI progressively in batches of 10 keys
                     if (processedCount % batchSize === 0 || processedCount === totalKeys) {
                         set({
                             keymap: { ...newKeymap },
@@ -154,16 +163,21 @@ export const useKeyboardStore = create<KeyboardState>((set, get) => ({
                 loadedLayers: { ...state.loadedLayers, [activeLayer]: true }
             }));
         } finally {
+            useConnectionStore.getState().setLoggingPaused(false);
             set({ isLoadingKeymap: false });
         }
     },
 
     loadLayersData: async (connected, targetLayers, forceReload = false) => {
-        const { loadedLayers } = get();
-        const layersToLoad = targetLayers.filter(l => forceReload || !loadedLayers[l]);
+        const { loadedLayers, layers } = get();
+        // Only load layers that are supported by the active device firmware configuration
+        const layersToLoad = targetLayers
+            .filter(l => l < layers)
+            .filter(l => forceReload || !loadedLayers[l]);
         if (layersToLoad.length === 0) return;
 
         set({ isLoadingKeymap: true, loadProgress: 0 });
+        useConnectionStore.getState().setLoggingPaused(true);
         
         try {
             if (connected) {
@@ -174,8 +188,14 @@ export const useKeyboardStore = create<KeyboardState>((set, get) => ({
 
                 for (const layer of layersToLoad) {
                     for (const key of WAVE75_LAYOUT) {
-                        const code = await client.getKeycode(layer, key.row, key.col);
-                        newKeymap[`${layer}_${key.row}_${key.col}`] = code;
+                        try {
+                            const code = await client.getKeycode(layer, key.row, key.col);
+                            newKeymap[`${layer}_${key.row}_${key.col}`] = code;
+                        } catch (keyError) {
+                            console.warn(`Failed to read key at layer ${layer}, row ${key.row}, col ${key.col}:`, keyError);
+                            // Fallback to default
+                            newKeymap[`${layer}_${key.row}_${key.col}`] = key.defaultKeycodes[layer] ?? 0x0001;
+                        }
                         processedCount++;
 
                         if (processedCount % 15 === 0 || processedCount === totalKeys) {
@@ -210,6 +230,7 @@ export const useKeyboardStore = create<KeyboardState>((set, get) => ({
         } catch (err) {
             console.error("Failed to load target layers:", err);
         } finally {
+            useConnectionStore.getState().setLoggingPaused(false);
             set({ isLoadingKeymap: false });
         }
     },
@@ -249,6 +270,7 @@ export const useKeyboardStore = create<KeyboardState>((set, get) => ({
 
     resetKeymapToDefault: async (connected) => {
         set({ isLoadingKeymap: true, loadProgress: 0 });
+        useConnectionStore.getState().setLoggingPaused(true);
         const { activeLayer } = get();
         try {
             const newKeymap = { ...get().keymap };
@@ -289,6 +311,7 @@ export const useKeyboardStore = create<KeyboardState>((set, get) => ({
         } catch (err) {
             console.error("Failed to reset keymap:", err);
         } finally {
+            useConnectionStore.getState().setLoggingPaused(false);
             set({ isLoadingKeymap: false });
         }
     }
